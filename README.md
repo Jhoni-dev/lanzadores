@@ -6,7 +6,7 @@ y su propio lanzador; solo comparten lo que genera el `.exe`.
 | Carpeta | Proyecto | Qué arranca | Instalador |
 | --- | --- | --- | --- |
 | [`q-human`](q-human/README.md) | Q-Human | API (Laravel), cola y frontend (Vite) | [Descargar `Q-Human.zip`](https://github.com/Jhoni-dev/lanzadores/releases?q=q-human) |
-| [`omnia`](omnia/README.md) | OMNIA | API (Laravel), cola, tareas programadas y frontend (Vite) | [Descargar `OMNIA.zip`](https://github.com/Jhoni-dev/lanzadores/releases?q=omnia) |
+| [`omnia`](omnia/README.md) | OMNIA | API (Laravel), cola, frontend (Vite) y, si se piden, tareas programadas | [Descargar `OMNIA.zip`](https://github.com/Jhoni-dev/lanzadores/releases?q=omnia) |
 
 Los instaladores están en [Releases](https://github.com/Jhoni-dev/lanzadores/releases), no entre los archivos del repositorio. Cada versión lleva el nombre
 de su proyecto en la etiqueta (`q-human-v1.0.0`). Se reparten como

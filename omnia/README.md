@@ -1,6 +1,7 @@
 # Lanzador de OMNIA
 
-`arrancar.cmd` abre en una ventana la API, la cola, el frontend y, si las pides, las tareas programadas. Ctrl+C o cerrarla detiene todo.
+`arrancar.cmd` abre en una ventana la API, la cola, el frontend y, si las pides, las tareas programadas. Ctrl+C o
+cerrarla detiene todo.
 
 ## Descargar e instalar
 
@@ -10,6 +11,9 @@
 3. Elige **A** (automática) o **M** (manual). La automática puede tardar más de diez minutos la primera vez.
 4. Si avisa de que falta la base, pide un respaldo (`.sql`) al equipo, impórtalo en una base nueva y escribe su nombre en
    `DB_DATABASE`, en el `.env` de `royal_back`. Vuelve a abrir `arrancar.cmd`.
+5. Responde si quieres arrancar también las tareas programadas. Intro es «No», lo normal para desarrollar.
+
+Cuando la cabecera diga «En marcha», abre http://localhost:5173 o la dirección que muestre.
 
 Necesitas acceso en GitHub a `johaoRamirezRoyal/royal_back` y `Jhoni-dev/frontend-New_S.A.M.I`. No se actualiza
 solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
@@ -20,7 +24,9 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
   que ya tienes. Después se cambia con **C** al abrir.
 - **Necesita:** Windows 10 u 11, PHP 8.2+, Node 20.19 o 22.12+, MariaDB (XAMPP sirve), Composer, pnpm y Git.
   Si falta algo, lo dice.
-- **Bases de datos:** solo las lee. No las crea, porque OMNIA tiene tablas sin migración, ni aplica migraciones: avisa de
+- **Dependencias:** en cada arranque comprueba si están al día y, si no, propone instalarlas. Si `composer.json` cambió,
+  usa `composer update`, que también puede subir otros paquetes, porque `royal_back` no versiona `composer.lock`.
+- **Bases de datos:** el lanzador solo las lee. No las crea, porque OMNIA tiene tablas sin migración, ni aplica migraciones: avisa de
   cuántas faltan en la de cada colegio. Solo es imprescindible la principal (`DB_DATABASE`).
 - **Cola y tareas programadas:** solo arrancan con `APP_ENV=local` y todas las bases en este equipo; en una compartida harían
   el trabajo de producción. Las tareas, además, se preguntan cada vez (por defecto, no): con un respaldo de producción
@@ -29,6 +35,8 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
   acepta la API (`config/cors.php`), y entrar con Google solo funciona con la API en el 8000.
 - **Sus datos** (rutas y registros) están en `%LOCALAPPDATA%\OMNIA`.
 - El `.env` que crea trae sin rellenar las claves de Google, Cloudinary y países: pídelas al equipo si las necesitas.
+  También trae una `APP_KEY` nueva, que no lee lo cifrado con otra (por ejemplo, las contraseñas de las terminales).
+  Si instalas otra copia con **C**, copia los `.env` de la que ya tenías.
 
 ## Archivos
 
