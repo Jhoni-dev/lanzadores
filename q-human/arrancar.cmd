@@ -3,7 +3,7 @@ rem Abre una ventana de PowerShell con la API, la cola y el frontend (arrancar.p
 setlocal
 
 if not exist "%~dp0arrancar.ps1" (
-  echo Falta arrancar.ps1. Copialo en esta misma carpeta: %~dp0
+  echo Falta arrancar.ps1. Si abriste el .zip sin extraerlo, extraelo completo y vuelve a intentarlo.
   pause
   exit /b 1
 )

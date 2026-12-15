@@ -2,7 +2,7 @@
 # Las direcciones quedan fijas arriba; el historial completo de mensajes, en esa carpeta, en registros.
 # Antes revisa el equipo: avisa de los programas que faltan y ofrece preparar lo del proyecto.
 # Si un puerto está ocupado, avisa y usa el siguiente libre.
-# Se abre con Q-Human.exe, que lo lleva dentro (regenerar con crear-exe.cmd), o con arrancar.cmd.
+# Se abre con arrancar.cmd (doble clic).
 # Solo trabaja con los dos proyectos que elige cada persona. Lo suyo (rutas, registros y respaldos) va en
 # %LOCALAPPDATA%\Q-Human, fuera de los repositorios.
 # Guardar en UTF-8 con BOM: PowerShell 5.1 lo necesita para las tildes.
@@ -176,7 +176,7 @@ vive en su `AGENTS.md`; léelo antes de trabajar en él y no lo dupliques aquí:
 - Ejecuta cada comando dentro de su carpeta; git, commits y `CHANGELOG.md` van por repo.
 - El contrato de la API lo define el frontend (`docs/*.md`, `src/mocks/index.ts`,
   `src/features/*/types.ts`). Un cambio de contrato toca los dos repos en la misma tarea.
-- Para probar juntos, abre `Q-Human.exe`: API en `http://localhost:8000` y frontend en
+- Para probar juntos, abre el `arrancar.cmd` del lanzador: API en `http://localhost:8000` y frontend en
   `http://localhost:5173`, con `VITE_API_MOCK=false`.
 '@
 $textoClaude = @'
