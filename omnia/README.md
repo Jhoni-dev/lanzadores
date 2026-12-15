@@ -22,9 +22,17 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 
 ## Desinstalar
 
-Cierra OMNIA y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y
-los registros. **No borra la base de datos ni los proyectos**, que pueden tener trabajo sin
-subir. Después borra tú la carpeta del lanzador.
+Cierra OMNIA y abre `desinstalar.cmd`. Tras confirmar, borra:
+
+- lo que guardó en `%LOCALAPPDATA%\OMNIA` y los accesos directos del escritorio que lo abren;
+- el lanzador, incluido el `.exe`. Si la carpeta es una copia de git, solo el `.exe`.
+
+Pregunta aparte (Intro es «No») por:
+
+- los proyectos que descargó la opción **Automática**, con su `.env` y los archivos subidos. Si tienen cambios, commits sin
+  subir o un `git stash`, los conserva. Solo conoce los descargados desde la versión 1.3.0.
+
+**Nunca borra la base de datos ni los proyectos que elegiste con Manual.**
 
 ## Cómo funciona
 
@@ -58,7 +66,7 @@ subir. Después borra tú la carpeta del lanzador.
 | Archivo | Para qué |
 | --- | --- |
 | `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
-| `desinstalar.cmd` | Borra lo que el lanzador guardó en el equipo. |
+| `desinstalar.cmd`, `desinstalar.ps1` | El desinstalador. |
 | `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
 | `probar.ps1` | Comprueba cuándo pueden arrancar la cola y las tareas. No va en el `.zip`. |
 | `OMNIA.ico` | Icono del acceso directo, e icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. |
@@ -66,5 +74,5 @@ subir. Después borra tú la carpeta del lanzador.
 ## Publicar una versión
 
 1. Ejecuta `probar-desinstalar.ps1` y `omnia\probar.ps1` (con `powershell -ExecutionPolicy Bypass -File`), prueba el cambio con `arrancar.cmd` y haz commit y push.
-2. En la raíz del repositorio: `git archive -o OMNIA.zip HEAD omnia/arrancar.cmd omnia/arrancar.ps1 omnia/desinstalar.cmd omnia/OMNIA.ico`
+2. En la raíz del repositorio: `git archive -o OMNIA.zip HEAD omnia/arrancar.cmd omnia/arrancar.ps1 omnia/desinstalar.cmd omnia/desinstalar.ps1 omnia/OMNIA.ico`
 3. Crea una *Release* con la etiqueta `omnia-vX.Y.Z` y adjunta `OMNIA.zip`.

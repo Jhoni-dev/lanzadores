@@ -14,9 +14,18 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 
 ## Desinstalar
 
-Cierra Q-Human y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y
-los registros. Los respaldos los pregunta aparte. **No borra la base de datos ni los proyectos**, que pueden tener trabajo sin
-subir. Después borra tú la carpeta del lanzador.
+Cierra Q-Human y abre `desinstalar.cmd`. Tras confirmar, borra:
+
+- lo que guardó en `%LOCALAPPDATA%\Q-Human` y los accesos directos del escritorio que lo abren;
+- el lanzador, incluido el `.exe`. Si la carpeta es una copia de git, solo el `.exe`.
+
+Pregunta aparte (Intro es «No») por:
+
+- los proyectos que descargó la opción **Automática**, con su `.env` y los archivos subidos. Si tienen cambios, commits sin
+  subir o un `git stash`, los conserva. Solo conoce los descargados desde la versión 1.3.0.
+- los respaldos de la base de datos.
+
+**Nunca borra la base de datos ni los proyectos que elegiste con Manual.**
 
 ## Cómo funciona
 
@@ -39,7 +48,7 @@ subir. Después borra tú la carpeta del lanzador.
 | Archivo | Para qué |
 | --- | --- |
 | `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
-| `desinstalar.cmd` | Borra lo que el lanzador guardó en el equipo. |
+| `desinstalar.cmd`, `desinstalar.ps1` | El desinstalador. |
 | `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
 | `Q-Human.ico` | Icono del acceso directo, e icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. **No lo repartas sin firmar:** Defender retiró el de la 1.0.0 como `Trojan:Win32/Wacatac.B!ml`. |
 
@@ -49,5 +58,5 @@ virus reales. Que avise para revisarlo.
 ## Publicar una versión
 
 1. Ejecuta `powershell -ExecutionPolicy Bypass -File probar-desinstalar.ps1`, prueba el cambio con `arrancar.cmd` y haz commit y push.
-2. En la raíz del repositorio: `git archive -o Q-Human.zip HEAD q-human/arrancar.cmd q-human/arrancar.ps1 q-human/desinstalar.cmd q-human/Q-Human.ico`
+2. En la raíz del repositorio: `git archive -o Q-Human.zip HEAD q-human/arrancar.cmd q-human/arrancar.ps1 q-human/desinstalar.cmd q-human/desinstalar.ps1 q-human/Q-Human.ico`
 3. Crea una *Release* con la etiqueta `q-human-vX.Y.Z` y adjunta `Q-Human.zip`.

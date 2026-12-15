@@ -1,57 +1,30 @@
 @echo off
-rem Borra lo que Q-Human guardo en este equipo (%LOCALAPPDATA%\Q-Human). No toca los proyectos ni la base de datos.
+rem Desinstala Q-Human (desinstalar.ps1) y, al final, se borra a si mismo.
 setlocal
-if not defined LOCALAPPDATA (
-  echo Windows no indica donde estan tus datos ^(LOCALAPPDATA^). No se borro nada.
-  pause
-  exit /b 1
-)
-set "DATOS=%LOCALAPPDATA%\Q-Human"
+set "YO=%~f0"
+set "CARPETA=%~dp0"
 
-echo Desinstalar Q-Human
-echo.
-echo Se borran el acceso directo del escritorio y lo que hay en "%DATOS%".
-echo No se borran la base de datos ni los proyectos, que pueden tener trabajo sin subir:
-powershell -NoProfile -Command "$r = Get-Content -LiteralPath (Join-Path $env:DATOS 'rutas.json') -Raw -Encoding UTF8 | ConvertFrom-Json; if ($r) { '  ' + $r.back; '  ' + $r.front }" <nul 2>nul
-echo.
-set "SEGUIR="
-set /p "SEGUIR=Continuar? [s/N]: "
-if /i not "%SEGUIR:~0,1%"=="s" (
-  echo No se borro nada.
+if not exist "%~dp0desinstalar.ps1" (
+  echo Falta desinstalar.ps1. Si abriste el .zip sin extraerlo, extraelo completo y vuelve a intentarlo.
   pause
   exit /b 1
 )
 
-rem Con Q-Human abierto, registros\en-uso esta en uso y Windows no deja renombrar la carpeta: asi no queda a medias.
-if exist "%DATOS%\registros.borrar\" rd /s /q "%DATOS%\registros.borrar"
-if exist "%DATOS%\registros\" ren "%DATOS%\registros" registros.borrar 2>nul
-if exist "%DATOS%\registros\" (
-  echo Q-Human esta abierto. Cierralo y vuelve a intentarlo. No se borro nada.
+set "PS="
+for %%P in (powershell "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" pwsh "%ProgramFiles%\PowerShell\7\pwsh.exe") do (
+  if not defined PS %%P -NoProfile -Command "exit [int]($PSVersionTable.PSVersion.Major -lt 5)" <nul >nul 2>nul && set "PS=%%~P"
+)
+if not defined PS (
+  echo No se encontro PowerShell 5 o superior en este equipo, o esta bloqueado. No se borro nada.
   pause
   exit /b 1
 )
-if exist "%DATOS%\registros.borrar\" rd /s /q "%DATOS%\registros.borrar"
-del /q "%DATOS%\opciones.txt" "%DATOS%\rutas.json" 2>nul
-if exist "%DATOS%\base-a-medias.txt" echo La base de datos quedo a medio crear. Se conserva ese aviso por si vuelves a instalar Q-Human.
 
-rem Sin archivos, rd la quita; con respaldos, falla y se pregunta.
-rd "%DATOS%\respaldos" 2>nul
-if not exist "%DATOS%\respaldos\" goto final
-echo.
-echo Hay respaldos de la base de datos, con datos personales:
-dir /b "%DATOS%\respaldos"
-set "RESPALDOS="
-set /p "RESPALDOS=Borrarlos tambien? No se pueden recuperar. [s/N]: "
-if /i "%RESPALDOS:~0,1%"=="s" rd /s /q "%DATOS%\respaldos"
-:final
-
-rem Solo si abre este lanzador: otro acceso directo con el mismo nombre se respeta.
-powershell -NoProfile -Command "$l = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Q-Human.lnk'; if ((Test-Path -LiteralPath $l) -and (New-Object -ComObject WScript.Shell).CreateShortcut($l).TargetPath -match '\\(arrancar\.cmd|Q-Human\.exe)$') { Remove-Item -LiteralPath $l }" <nul
-
-rem Sin /s: si queda algo mas, la carpeta se conserva.
-rd "%DATOS%" 2>nul
-echo.
-if exist "%DATOS%\" echo Listo. Se conserva lo que queda en "%DATOS%".
-if not exist "%DATOS%\" echo Listo.
-echo Ya puedes borrar la carpeta de este lanzador: "%~dp0"
+"%PS%" -NoProfile -ExecutionPolicy Bypass -File "%~dp0desinstalar.ps1"
+set "SALIDA=%ERRORLEVEL%"
 pause
+rem 10: se borro el lanzador y solo queda este archivo.
+if not "%SALIDA%"=="10" exit /b %SALIDA%
+rem Fuera de la carpeta, para poder quitarla. (goto) cierra el .cmd antes de borrarlo: lo que sigue ya esta leido.
+cd /d "%SystemRoot%"
+(goto) 2>nul & del "%YO%" & rd "%CARPETA%" 2>nul

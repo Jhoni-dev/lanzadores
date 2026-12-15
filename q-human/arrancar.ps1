@@ -203,6 +203,7 @@ $textoClaude = @'
 '@
 
 # Automática: descarga los dos repositorios en una carpeta «Q-Human». Si se interrumpe, al repetir sigue donde iba.
+$descargados = Join-Path $propia 'descargados.txt' # lo que puede borrar desinstalar.ps1
 function Install-Proyectos {
     if (-not (Test-Programa git)) {
         Write-Problema 'Falta Git' 'Hace falta para descargar los proyectos: git-scm.com/download/win', 'Instálalo y vuelve a abrir Q-Human.'
@@ -241,13 +242,16 @@ function Install-Proyectos {
             return
         }
         [IO.Directory]::Move($parcial, $final)
+        Add-Content -LiteralPath $descargados $final -Encoding UTF8
     }
     # CLAUDE.md solo si la persona usa Claude Code. Lo que ya exista se respeta.
     $textos = @{ 'AGENTS.md' = $textoAgents }
     if ((Get-Command claude -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath "$env:USERPROFILE\.claude")) { $textos['CLAUDE.md'] = $textoClaude }
     foreach ($archivo in $textos.Keys) {
         $ruta = Join-Path $destino $archivo
-        if (-not (Test-Path -LiteralPath $ruta)) { [IO.File]::WriteAllText($ruta, $textos[$archivo].Trim() + "`n") }
+        if (Test-Path -LiteralPath $ruta) { continue }
+        [IO.File]::WriteAllText($ruta, $textos[$archivo].Trim() + "`n")
+        Add-Content -LiteralPath $descargados "$ruta|$((Get-Item -LiteralPath $ruta).LastWriteTimeUtc.Ticks)" -Encoding UTF8
     }
     $descargadas
 }
