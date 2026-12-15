@@ -536,6 +536,16 @@ elseif ($estado -ne 0) {
     if (-not (New-Base 'migrate')) { return }
 }
 
+# Con los dos proyectos en la misma carpeta se abre esa, que tiene la guía para agentes; si no, las dos.
+if ($editor = Get-Programa code) {
+    Write-Linea
+    if (Read-Si '¿Abro el código en Visual Studio Code?' $false) {
+        $carpetas = if ((Split-Path $back) -eq (Split-Path $front)) { Split-Path $back } else { $back, $front }
+        & $editor $carpetas 2>&1 | Out-Null
+        if ($LASTEXITCODE) { $notas += 'No se pudo abrir Visual Studio Code' }
+    }
+}
+
 # La salida de los tres se lee aquí para ponerle la etiqueta de su servicio.
 $servicios = [ordered]@{}
 $lecturas = [Collections.ArrayList]@()

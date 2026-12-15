@@ -19,6 +19,8 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
   Si falta algo, lo dice.
 - **Base de datos:** la crea si no existe y aplica las migraciones pendientes, con un respaldo previo. No toca
   bases de producción, de otro servidor ni con tablas de otro programa.
+- **Editor:** si Visual Studio Code está instalado, pregunta en cada arranque si lo abre (Intro es «No»). Abre la carpeta que
+  reúne los dos proyectos o, si están en sitios distintos, los dos en una ventana.
 - **Puertos:** 8000 y 5173; si están ocupados, avisa y usa los siguientes libres.
 - **Sus datos** (rutas, registros y respaldos) están en `%LOCALAPPDATA%\Q-Human`. Los respaldos contienen datos
   personales y no se borran solos.
