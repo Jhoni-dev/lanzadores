@@ -4,17 +4,14 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("Q-Human")]
-[assembly: AssemblyProduct("Q-Human")]
-[assembly: AssemblyDescription("Arranca Q-Human en este equipo")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
-/// Ejecuta en esta misma ventana el arrancar.ps1 que lleva dentro. Se genera con crear-exe.cmd.
+/// Ejecuta en esta misma ventana el arrancar.ps1 que lleva dentro. Se genera con crear-exe.cmd, que le pone el nombre.
 static class Lanzador
 {
     // PowerShell lee el script del propio .exe. Con «.» y no con «&»: el script usa variables $script:.
     const string Orden =
-        "$f = New-Object IO.StreamReader ([Reflection.Assembly]::LoadFile($env:QHUMAN_EXE).GetManifestResourceStream('arrancar.ps1')); " +
+        "$f = New-Object IO.StreamReader ([Reflection.Assembly]::LoadFile($env:LANZADOR_EXE).GetManifestResourceStream('arrancar.ps1')); " +
         ". ([scriptblock]::Create($f.ReadToEnd()))";
 
     [DllImport("kernel32.dll")]
@@ -30,7 +27,7 @@ static class Lanzador
         int salida = 1;
         string ps = BuscarPowerShell();
         if (ps == null)
-            Console.WriteLine("No se encontró PowerShell 5 o superior en este equipo, o está bloqueado.\r\nInstálalo desde https://aka.ms/powershell y vuelve a abrir Q-Human.");
+            Console.WriteLine("No se encontró PowerShell 5 o superior en este equipo, o está bloqueado.\r\nInstálalo desde https://aka.ms/powershell y vuelve a abrir este programa.");
         else
             using (Process p = Process.Start(Info(ps, Orden)))
             {
@@ -76,8 +73,8 @@ static class Lanzador
     {
         string exe = Assembly.GetExecutingAssembly().Location;
         ProcessStartInfo info = new ProcessStartInfo(ps, "-NoProfile -Command \"" + orden + "\"") { UseShellExecute = false };
-        info.EnvironmentVariables["QHUMAN_EXE"] = exe;
-        info.EnvironmentVariables["QHUMAN_RAIZ"] = Path.GetDirectoryName(exe);
+        info.EnvironmentVariables["LANZADOR_EXE"] = exe;
+        info.EnvironmentVariables["LANZADOR_RAIZ"] = Path.GetDirectoryName(exe);
         return info;
     }
 }

@@ -29,7 +29,7 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 | --- | --- |
 | `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
 | `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
-| `Q-Human.cs`, `Q-Human.ico`, `crear-exe.cmd` | Para generar un `.exe`. **No lo repartas sin firmar:** Defender retiró el de la 1.0.0 como `Trojan:Win32/Wacatac.B!ml`. |
+| `Q-Human.ico` | Icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. **No lo repartas sin firmar:** Defender retiró el de la 1.0.0 como `Trojan:Win32/Wacatac.B!ml`. |
 
 Si a alguien le sale una alerta de Defender, que **no pulse «Permitir»**: autoriza todo lo que reciba ese nombre, también
 virus reales. Que avise para revisarlo.

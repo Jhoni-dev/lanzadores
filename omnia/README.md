@@ -1,0 +1,44 @@
+# Lanzador de OMNIA
+
+`arrancar.cmd` abre en una ventana la API, la cola, las tareas programadas y el frontend. Ctrl+C o cerrarla detiene todo.
+
+## Descargar e instalar
+
+1. Descarga `OMNIA.zip` de la versión más reciente en [Releases](https://github.com/Jhoni-dev/lanzadores/releases?q=omnia).
+2. Extráelo completo (clic derecho → *Extraer todo*) en la carpeta que quieras y abre `arrancar.cmd`. Windows puede
+   avisar de que viene de internet: comprueba que lo descargaste de este repositorio.
+3. Elige **A** (automática) o **M** (manual). La automática puede tardar más de diez minutos la primera vez.
+4. Si avisa de que falta la base, pide un respaldo (`.sql`) al equipo, impórtalo en una base nueva y escribe su nombre en
+   `DB_DATABASE`, en el `.env` de `royal_back`. Vuelve a abrir `arrancar.cmd`.
+
+Necesitas acceso en GitHub a `johaoRamirezRoyal/royal_back` y `Jhoni-dev/frontend-New_S.A.M.I`. No se actualiza
+solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
+
+## Cómo funciona
+
+- **Primera vez:** *Automática* descarga los dos repositorios y prepara dependencias y `.env`; *Manual* usa las carpetas
+  que ya tienes. Después se cambia con **C** al abrir.
+- **Necesita:** Windows 10 u 11, PHP 8.2+, Node 20.19 o 22.12+, MariaDB (XAMPP sirve), Composer, pnpm y Git.
+  Si falta algo, lo dice.
+- **Bases de datos:** solo las lee. No las crea, porque OMNIA tiene tablas sin migración, ni aplica migraciones: avisa de
+  cuántas faltan en la de cada colegio. Solo es imprescindible la principal (`DB_DATABASE`).
+- **Cola y tareas programadas:** solo arrancan con `APP_ENV=local` y todas las bases en este equipo; en una compartida harían
+  el trabajo de producción. Envían correos de verdad si `MAIL_MAILER` no es `log`.
+- **Puertos:** 8000 y 5173; si están ocupados, avisa y usa otros. El frontend solo puede usar 5174, 3000 o 4000, los que
+  acepta la API (`config/cors.php`), y entrar con Google solo funciona con la API en el 8000.
+- **Sus datos** (rutas y registros) están en `%LOCALAPPDATA%\OMNIA`.
+- El `.env` que crea trae sin rellenar las claves de Google, Cloudinary y países: pídelas al equipo si las necesitas.
+
+## Archivos
+
+| Archivo | Para qué |
+| --- | --- |
+| `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
+| `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
+| `OMNIA.ico` | Icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. |
+
+## Publicar una versión
+
+1. Prueba el cambio con `arrancar.cmd` y haz commit y push.
+2. En la raíz del repositorio: `git archive -o OMNIA.zip HEAD omnia/arrancar.cmd omnia/arrancar.ps1`
+3. Crea una *Release* con la etiqueta `omnia-vX.Y.Z` y adjunta `OMNIA.zip`.

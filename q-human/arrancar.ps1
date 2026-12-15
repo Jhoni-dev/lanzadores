@@ -72,7 +72,7 @@ $Host.UI.RawUI.WindowTitle = 'Q-Human - arrancando'
 Write-Host "$papel$esc[2J$esc[6;1H$esc[0m" -NoNewline
 Show-Cabecera '○ Revisando el equipo'
 
-$aqui = if ($PSScriptRoot) { $PSScriptRoot } else { $env:QHUMAN_RAIZ } # desde el .exe no hay archivo
+$aqui = if ($PSScriptRoot) { $PSScriptRoot } else { $env:LANZADOR_RAIZ } # desde el .exe no hay archivo
 $propia = Join-Path $env:LOCALAPPDATA 'Q-Human'
 $null = New-Item -ItemType Directory -Force (Join-Path $propia 'registros'), (Join-Path $propia 'respaldos') -ErrorAction SilentlyContinue
 
