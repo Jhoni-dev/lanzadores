@@ -16,7 +16,8 @@ de su proyecto en la etiqueta (`q-human-v1.0.0`). Se reparten como
 
 Abre `crear-exe.cmd` y escribe qué lanzador quieres convertir, o ejecuta `crear-exe.cmd omnia`. El `.exe` queda en la
 carpeta del lanzador, con su `arrancar.ps1` dentro (`Lanzador.cs` es el programa que lo ejecuta), y toma el nombre y el
-icono del `.ico` que haya en ella. Repítelo cada vez que cambie `arrancar.ps1`.
+icono del `.ico` que haya en ella. Si ya hay uno, muestra su fecha y pregunta si lo reemplaza.
+Repítelo cada vez que cambie `arrancar.ps1`.
 
 **No lo repartas sin firmar:** Defender retiró el de Q-Human 1.0.0 como virus.
 

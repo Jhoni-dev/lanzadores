@@ -37,14 +37,25 @@ for %%I in ("%CARPETA%\*.ico") do (
 )
 if not defined NOMBRE for %%D in ("%CARPETA%") do set "NOMBRE=%%~nxD"
 
+rem Sin bloques con parentesis: los de una ruta como "lanzadores (1)" los cerrarian.
+set "EXE=%CARPETA%\%NOMBRE%.exe"
+if not exist "%EXE%" goto generar
+for %%E in ("%EXE%") do echo Ya existe %%~nxE (%%~tE)
+set "REEMPLAZAR="
+set /p "REEMPLAZAR=Quieres reemplazarlo? [s/N]: "
+if /i "%REEMPLAZAR:~0,1%"=="s" goto generar
+echo Se conserva el que ya tenias.
+if "%~1"=="" pause
+exit /b 1
+
+:generar
 set "DATOS=%TEMP%\lanzador-%RANDOM%.cs"
 >"%DATOS%" echo [assembly: System.Reflection.AssemblyTitle("%NOMBRE%"), System.Reflection.AssemblyProduct("%NOMBRE%")]
-"%CSC%" /nologo /codepage:65001 /target:exe /optimize %ICONO% "/resource:%CARPETA%\arrancar.ps1,arrancar.ps1" "/out:%CARPETA%\%NOMBRE%.exe" "%~dp0Lanzador.cs" "%DATOS%"
+"%CSC%" /nologo /codepage:65001 /target:exe /optimize %ICONO% "/resource:%CARPETA%\arrancar.ps1,arrancar.ps1" "/out:%EXE%" "%~dp0Lanzador.cs" "%DATOS%"
 set "SALIDA=%ERRORLEVEL%"
 del "%DATOS%"
-rem Sin bloques con parentesis: los de una ruta como "lanzadores (1)" los cerrarian.
 if not "%SALIDA%"=="0" echo No se pudo generar. Si %NOMBRE%.exe esta abierto, cierralo y repite.
-if "%SALIDA%"=="0" echo Listo: "%CARPETA%\%NOMBRE%.exe"
+if "%SALIDA%"=="0" echo Listo: "%EXE%"
 if "%SALIDA%"=="0" echo Es para este equipo: no lo repartas sin firmar, Defender puede tomarlo por un virus.
 if "%~1"=="" pause
 exit /b %SALIDA%
