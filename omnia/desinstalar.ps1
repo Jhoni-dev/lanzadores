@@ -1,6 +1,6 @@
 ﻿# Borra OMNIA de este equipo: lo que guardó en %LOCALAPPDATA%\OMNIA, sus accesos directos y el propio lanzador.
 # Aparte pregunta por los proyectos que descargó la opción Automática. Nunca toca la base de datos
-# ni los proyectos elegidos a mano. Se abre con desinstalar.cmd. Lo comprueba probar-desinstalar.ps1.
+# ni los proyectos elegidos a mano. Se abre con desinstalar.cmd.
 # Guardar en UTF-8 con BOM: PowerShell 5.1 lo necesita para las tildes.
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $nombre = 'OMNIA'

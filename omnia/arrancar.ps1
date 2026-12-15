@@ -565,7 +565,7 @@ foreach ($base in $revision.bases) {
     if ($base.error -or -not $base.omnia) { $notas += "Falta la base «$($base.nombre)» ($($base.conexion)): lo que depende de ella no funciona en este equipo" }
     elseif ($base.pendientes) { $notas += "«$($base.nombre)»: $($base.pendientes) sin aplicar. Revísalas con: php artisan migrate:status --database=$($base.conexion)" }
 }
-# En una base compartida, la cola y las tareas harían aquí el trabajo de producción (correos, cierres). Lo comprueba probar.ps1.
+# En una base compartida, la cola y las tareas harían aquí el trabajo de producción (correos, cierres).
 function Test-BdPropia($revision) {
     $revision.entorno -eq 'local' -and -not ($revision.bases | Where-Object { $_.servidor -notin '127.0.0.1', 'localhost', '::1' })
 }

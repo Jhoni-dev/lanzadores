@@ -57,6 +57,6 @@ virus reales. Que avise para revisarlo.
 
 ## Publicar una versión
 
-1. Ejecuta `powershell -ExecutionPolicy Bypass -File probar-desinstalar.ps1`, prueba el cambio con `arrancar.cmd` y haz commit y push.
+1. Prueba el cambio con `arrancar.cmd` y haz commit y push.
 2. En la raíz del repositorio: `git archive -o Q-Human.zip HEAD q-human/arrancar.cmd q-human/arrancar.ps1 q-human/desinstalar.cmd q-human/desinstalar.ps1 q-human/Q-Human.ico`
 3. Crea una *Release* con la etiqueta `q-human-vX.Y.Z` y adjunta `Q-Human.zip`.

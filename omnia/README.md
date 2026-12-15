@@ -68,11 +68,10 @@ Pregunta aparte (Intro es «No») por:
 | `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
 | `desinstalar.cmd`, `desinstalar.ps1` | El desinstalador. |
 | `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
-| `probar.ps1` | Comprueba cuándo pueden arrancar la cola y las tareas. No va en el `.zip`. |
 | `OMNIA.ico` | Icono del acceso directo, e icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. |
 
 ## Publicar una versión
 
-1. Ejecuta `probar-desinstalar.ps1` y `omnia\probar.ps1` (con `powershell -ExecutionPolicy Bypass -File`), prueba el cambio con `arrancar.cmd` y haz commit y push.
+1. Prueba el cambio con `arrancar.cmd` y haz commit y push.
 2. En la raíz del repositorio: `git archive -o OMNIA.zip HEAD omnia/arrancar.cmd omnia/arrancar.ps1 omnia/desinstalar.cmd omnia/desinstalar.ps1 omnia/OMNIA.ico`
 3. Crea una *Release* con la etiqueta `omnia-vX.Y.Z` y adjunta `OMNIA.zip`.
