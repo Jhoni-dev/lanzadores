@@ -22,7 +22,7 @@ if /i not "%SEGUIR:~0,1%"=="s" (
   exit /b 1
 )
 
-rem Con Q-Human abierto, su registro esta en uso y Windows no deja renombrar la carpeta: asi no queda a medias.
+rem Con Q-Human abierto, registros\en-uso esta en uso y Windows no deja renombrar la carpeta: asi no queda a medias.
 if exist "%DATOS%\registros.borrar\" rd /s /q "%DATOS%\registros.borrar"
 if exist "%DATOS%\registros\" ren "%DATOS%\registros" registros.borrar 2>nul
 if exist "%DATOS%\registros\" (
@@ -31,7 +31,8 @@ if exist "%DATOS%\registros\" (
   exit /b 1
 )
 if exist "%DATOS%\registros.borrar\" rd /s /q "%DATOS%\registros.borrar"
-del /q "%DATOS%\opciones.txt" "%DATOS%\rutas.json" "%DATOS%\base-a-medias.txt" 2>nul
+del /q "%DATOS%\opciones.txt" "%DATOS%\rutas.json" 2>nul
+if exist "%DATOS%\base-a-medias.txt" echo La base de datos quedo a medio crear. Se conserva ese aviso por si vuelves a instalar Q-Human.
 
 rem Sin archivos, rd la quita; con respaldos, falla y se pregunta.
 rd "%DATOS%\respaldos" 2>nul

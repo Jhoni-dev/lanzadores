@@ -12,7 +12,7 @@ cerrarla detiene todo.
 4. Si avisa de que falta la base, pide un respaldo (`.sql`) al equipo, impórtalo en una base nueva y escribe su nombre en
    `DB_DATABASE`, en el `.env` de `royal_back`. Vuelve a abrir `arrancar.cmd`.
 5. Responde si quieres arrancar también las tareas programadas. Intro es «No», lo normal para desarrollar. Un
-   «sí» se guarda.
+   «sí» se guarda para esas bases.
 6. Responde si quieres abrir el código en Visual Studio Code. Intro es «No».
 
 Cuando la cabecera diga «En marcha», abre http://localhost:5173 o la dirección que muestre.
@@ -22,8 +22,9 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 
 ## Desinstalar
 
-Cierra OMNIA y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y los registros. **No borra
-la base de datos ni los proyectos**, que pueden tener trabajo sin subir. Después borra tú la carpeta del lanzador.
+Cierra OMNIA y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y
+los registros. **No borra la base de datos ni los proyectos**, que pueden tener trabajo sin
+subir. Después borra tú la carpeta del lanzador.
 
 ## Cómo funciona
 
@@ -36,14 +37,15 @@ la base de datos ni los proyectos**, que pueden tener trabajo sin subir. Despué
 - **Bases de datos:** el lanzador solo las lee. No las crea, porque OMNIA tiene tablas sin migración, ni aplica migraciones: avisa de
   cuántas faltan en la de cada colegio. Solo es imprescindible la principal (`DB_DATABASE`).
 - **Cola y tareas programadas:** solo arrancan con `APP_ENV=local` y todas las bases en este equipo; en una compartida harían
-  el trabajo de producción. Las tareas, además, se preguntan (por defecto, no), y un «sí» las deja activadas: con un respaldo de producción
+  el trabajo de producción. Las tareas, además, se preguntan (por defecto, no), y un «sí» las deja activadas
+  para esas bases: con un respaldo de producción
   corrigen el reloj de las terminales de asistencia reales y, si `MAIL_MAILER` no es `log`, envían correos de verdad.
 - **Editor:** si Visual Studio Code está instalado, pregunta en cada arranque si lo abre. Abre la carpeta que reúne los dos
   proyectos o, si están en sitios distintos, los dos en una ventana.
-- **Acceso directo:** pregunta si lo crea en el escritorio. Si mueves la carpeta del lanzador, pulsa **O** y créalo de nuevo.
-- **Respuestas guardadas:** un «sí» a crear el acceso directo, preparar el proyecto o arrancar las tareas programadas se
-  guarda y no se vuelve a preguntar; un «no», sí. El editor se pregunta siempre. Para cambiarlas, pulsa **O** al abrir;
-  también se olvidan al elegir otras carpetas.
+- **Acceso directo:** pregunta si lo crea en el escritorio mientras no haya uno, o si el que hay dejó de funcionar.
+- **Respuestas guardadas:** un «sí» a preparar el proyecto o a arrancar las tareas programadas se guarda; un «no» se vuelve
+  a preguntar. El de las tareas vale solo para las bases de ese momento: con otras, pregunta de nuevo. El editor y
+  `composer update` se preguntan siempre. Para olvidarlas, pulsa **O** al abrir o elige otras carpetas.
 - **Puertos:** 8000 y 5173; si están ocupados, avisa y usa otros. El frontend solo puede usar 5174, 3000 o 4000, los que
   acepta la API (`config/cors.php`), y entrar con Google solo funciona con la API en el 8000.
 - **Sus datos** (rutas y registros) están en `%LOCALAPPDATA%\OMNIA`.
@@ -63,6 +65,6 @@ la base de datos ni los proyectos**, que pueden tener trabajo sin subir. Despué
 
 ## Publicar una versión
 
-1. Ejecuta `powershell -ExecutionPolicy Bypass -File omnia\probar.ps1`, prueba el cambio con `arrancar.cmd` y haz commit y push.
+1. Ejecuta `probar-desinstalar.ps1` y `omnia\probar.ps1` (con `powershell -ExecutionPolicy Bypass -File`), prueba el cambio con `arrancar.cmd` y haz commit y push.
 2. En la raíz del repositorio: `git archive -o OMNIA.zip HEAD omnia/arrancar.cmd omnia/arrancar.ps1 omnia/desinstalar.cmd omnia/OMNIA.ico`
 3. Crea una *Release* con la etiqueta `omnia-vX.Y.Z` y adjunta `OMNIA.zip`.

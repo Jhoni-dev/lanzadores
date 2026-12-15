@@ -22,7 +22,7 @@ if /i not "%SEGUIR:~0,1%"=="s" (
   exit /b 1
 )
 
-rem Con OMNIA abierto, su registro esta en uso y Windows no deja renombrar la carpeta: asi no queda a medias.
+rem Con OMNIA abierto, registros\en-uso esta en uso y Windows no deja renombrar la carpeta: asi no queda a medias.
 if exist "%DATOS%\registros.borrar\" rd /s /q "%DATOS%\registros.borrar"
 if exist "%DATOS%\registros\" ren "%DATOS%\registros" registros.borrar 2>nul
 if exist "%DATOS%\registros\" (

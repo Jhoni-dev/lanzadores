@@ -75,6 +75,8 @@ Show-Cabecera '○ Revisando el equipo'
 $aqui = if ($PSScriptRoot) { $PSScriptRoot } else { $env:LANZADOR_RAIZ } # desde el .exe no hay archivo
 $propia = Join-Path $env:LOCALAPPDATA 'Q-Human'
 $null = New-Item -ItemType Directory -Force (Join-Path $propia 'registros'), (Join-Path $propia 'respaldos') -ErrorAction SilentlyContinue
+# Abierto hasta cerrar la ventana: así desinstalar.cmd sabe que está en uso, también mientras prepara el proyecto.
+$enUso = try { [IO.File]::Open((Join-Path $propia 'registros\en-uso'), 'OpenOrCreate', 'ReadWrite', 'ReadWrite') } catch { $null }
 
 # --- Funciones de la revisión y la preparación ---
 $faltas = [Collections.ArrayList]@() # lo que tiene que resolver la persona
@@ -102,11 +104,10 @@ function Read-Si([string]$pregunta, [bool]$defecto) {
 # Los «sí» que se guardan, uno por línea; un «no» se vuelve a preguntar. Nunca los que pueden perder datos.
 $opciones = Join-Path $propia 'opciones.txt'
 function Test-Guardada([string]$opcion) { (Get-Content -LiteralPath $opciones -Encoding UTF8 -ErrorAction SilentlyContinue) -contains $opcion }
-function Save-Opcion([string]$opcion) { Add-Content -LiteralPath $opciones $opcion -Encoding UTF8 }
 function Read-Opcion([string]$opcion, [string]$pregunta, [bool]$defecto) {
     if (Test-Guardada $opcion) { return $true }
     $si = Read-Si $pregunta $defecto
-    if ($si) { Save-Opcion $opcion }
+    if ($si) { Add-Content -LiteralPath $opciones $opcion -Encoding UTF8 }
     $si
 }
 # La salida de composer, pnpm y artisan se ve tal cual.
@@ -305,17 +306,17 @@ $automatica = [bool]$rutas.automatica # lo del proyecto se prepara sin preguntar
 # Las respuestas guardadas eran para las otras carpetas. Solo al elegirlas $rutas es una hashtable.
 if ($rutas -is [hashtable]) { Remove-Item -LiteralPath $opciones -ErrorAction SilentlyContinue }
 
-if (-not (Test-Guardada 'acceso directo')) {
+# Se ofrece si no hay, o si el que hay abre algo que ya no existe (se movió la carpeta).
+$acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Q-Human.lnk'))
+if (-not $acceso.TargetPath -or -not (Test-Path -LiteralPath $acceso.TargetPath)) {
     Write-Linea
     if (Read-Si '¿Creo un acceso directo en el escritorio?' $false) {
         try {
-            $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Q-Human.lnk'))
             $acceso.TargetPath = if ($PSScriptRoot) { Join-Path $aqui 'arrancar.cmd' } else { $env:LANZADOR_EXE }
             $acceso.WorkingDirectory = $aqui
             $icono = Join-Path $aqui 'Q-Human.ico'
             if (Test-Path -LiteralPath $icono) { $acceso.IconLocation = $icono }
             $acceso.Save()
-            Save-Opcion 'acceso directo'
             Write-Linea "  $verde● ${tenue}Acceso directo «Q-Human» creado en el escritorio"
         }
         catch { Write-Linea "  $rojo■ ${tinta}No se pudo crear el acceso directo: $($_.Exception.Message)" }

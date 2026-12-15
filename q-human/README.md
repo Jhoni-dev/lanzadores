@@ -14,9 +14,9 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 
 ## Desinstalar
 
-Cierra Q-Human y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y los registros. Los respaldos
-los pregunta aparte. **No borra
-la base de datos ni los proyectos**, que pueden tener trabajo sin subir. Después borra tú la carpeta del lanzador.
+Cierra Q-Human y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y
+los registros. Los respaldos los pregunta aparte. **No borra la base de datos ni los proyectos**, que pueden tener trabajo sin
+subir. Después borra tú la carpeta del lanzador.
 
 ## Cómo funciona
 
@@ -27,10 +27,9 @@ la base de datos ni los proyectos**, que pueden tener trabajo sin subir. Despué
   bases de producción, de otro servidor ni con tablas de otro programa.
 - **Editor:** si Visual Studio Code está instalado, pregunta en cada arranque si lo abre (Intro es «No»). Abre la carpeta que
   reúne los dos proyectos o, si están en sitios distintos, los dos en una ventana.
-- **Acceso directo:** pregunta si lo crea en el escritorio. Si mueves la carpeta del lanzador, pulsa **O** y créalo de nuevo.
-- **Respuestas guardadas:** un «sí» a crear el acceso directo o preparar el proyecto se
-  guarda y no se vuelve a preguntar; un «no», sí. El editor y lo que puede perder datos se preguntan siempre. Para cambiarlas, pulsa **O** al abrir;
-  también se olvidan al elegir otras carpetas.
+- **Acceso directo:** pregunta si lo crea en el escritorio mientras no haya uno, o si el que hay dejó de funcionar.
+- **Respuestas guardadas:** un «sí» a preparar el proyecto se guarda; un «no» se vuelve a preguntar. El editor y lo que
+  puede perder datos se preguntan siempre. Para olvidarlas, pulsa **O** al abrir o elige otras carpetas.
 - **Puertos:** 8000 y 5173; si están ocupados, avisa y usa los siguientes libres.
 - **Sus datos** (rutas, registros y respaldos) están en `%LOCALAPPDATA%\Q-Human`. Los respaldos contienen datos
   personales y no se borran solos.
@@ -49,6 +48,6 @@ virus reales. Que avise para revisarlo.
 
 ## Publicar una versión
 
-1. Prueba el cambio con `arrancar.cmd` y haz commit y push.
+1. Ejecuta `powershell -ExecutionPolicy Bypass -File probar-desinstalar.ps1`, prueba el cambio con `arrancar.cmd` y haz commit y push.
 2. En la raíz del repositorio: `git archive -o Q-Human.zip HEAD q-human/arrancar.cmd q-human/arrancar.ps1 q-human/desinstalar.cmd q-human/Q-Human.ico`
 3. Crea una *Release* con la etiqueta `q-human-vX.Y.Z` y adjunta `Q-Human.zip`.
