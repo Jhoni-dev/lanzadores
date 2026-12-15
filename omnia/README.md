@@ -12,6 +12,7 @@ cerrarla detiene todo.
 4. Si avisa de que falta la base, pide un respaldo (`.sql`) al equipo, impórtalo en una base nueva y escribe su nombre en
    `DB_DATABASE`, en el `.env` de `royal_back`. Vuelve a abrir `arrancar.cmd`.
 5. Responde si quieres arrancar también las tareas programadas. Intro es «No», lo normal para desarrollar.
+6. Responde si quieres abrir el código en Visual Studio Code. Intro es «No».
 
 Cuando la cabecera diga «En marcha», abre http://localhost:5173 o la dirección que muestre.
 
@@ -31,6 +32,8 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 - **Cola y tareas programadas:** solo arrancan con `APP_ENV=local` y todas las bases en este equipo; en una compartida harían
   el trabajo de producción. Las tareas, además, se preguntan cada vez (por defecto, no): con un respaldo de producción
   corrigen el reloj de las terminales de asistencia reales y, si `MAIL_MAILER` no es `log`, envían correos de verdad.
+- **Editor:** si Visual Studio Code está instalado, pregunta en cada arranque si lo abre. Abre la carpeta que reúne los dos
+  proyectos o, si están en sitios distintos, los dos en una ventana.
 - **Puertos:** 8000 y 5173; si están ocupados, avisa y usa otros. El frontend solo puede usar 5174, 3000 o 4000, los que
   acepta la API (`config/cors.php`), y entrar con Google solo funciona con la API en el 8000.
 - **Sus datos** (rutas y registros) están en `%LOCALAPPDATA%\OMNIA`.
