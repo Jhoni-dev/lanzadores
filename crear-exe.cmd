@@ -57,5 +57,13 @@ del "%DATOS%"
 if not "%SALIDA%"=="0" echo No se pudo generar. Si %NOMBRE%.exe esta abierto, cierralo y repite.
 if "%SALIDA%"=="0" echo Listo: "%EXE%"
 if "%SALIDA%"=="0" echo Es para este equipo: no lo repartas sin firmar, Defender puede tomarlo por un virus.
+if not "%SALIDA%"=="0" goto fin
+set "ACCESO="
+set /p "ACCESO=Quieres un acceso directo en el escritorio? [s/N]: "
+if /i not "%ACCESO:~0,1%"=="s" goto fin
+powershell -NoProfile -Command "$l = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($env:NOMBRE + '.lnk'))); $l.TargetPath = $env:EXE; $l.WorkingDirectory = $env:CARPETA; $l.Save()" <nul
+if errorlevel 1 echo No se pudo crear el acceso directo.
+if not errorlevel 1 echo Acceso directo creado en el escritorio.
+:fin
 if "%~1"=="" pause
 exit /b %SALIDA%

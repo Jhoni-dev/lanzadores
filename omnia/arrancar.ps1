@@ -99,6 +99,16 @@ function Read-Si([string]$pregunta, [bool]$defecto) {
     Write-Host "$esc[0m" -NoNewline
     if ($respuesta) { $respuesta -match '^s' } else { $defecto }
 }
+# Los «sí» que se guardan, uno por línea; un «no» se vuelve a preguntar. Nunca los que pueden perder datos.
+$opciones = Join-Path $propia 'opciones.txt'
+function Test-Guardada([string]$opcion) { (Get-Content -LiteralPath $opciones -Encoding UTF8 -ErrorAction SilentlyContinue) -contains $opcion }
+function Save-Opcion([string]$opcion) { Add-Content -LiteralPath $opciones $opcion -Encoding UTF8 }
+function Read-Opcion([string]$opcion, [string]$pregunta, [bool]$defecto) {
+    if (Test-Guardada $opcion) { return $true }
+    $si = Read-Si $pregunta $defecto
+    if ($si) { Save-Opcion $opcion }
+    $si
+}
 # La salida de composer, pnpm y artisan se ve tal cual.
 function Invoke-Tarea([string]$nombre, [string]$carpeta, [scriptblock]$hacer) {
     Write-Linea
@@ -274,11 +284,13 @@ if ($validas) {
     Write-Linea "  ${tenue}API       $tinta$($rutas.back)"
     Write-Linea "  ${tenue}Frontend  $tinta$($rutas.front)"
     Write-Linea "  ${tenue}Pulsa C para cambiarlas o instalar otra copia, o Intro para seguir (sigue solo en 4 s)"
+    if (Test-Path -LiteralPath $opciones) { Write-Linea "  ${tenue}Respuestas guardadas: $tinta$((Get-Content -LiteralPath $opciones -Encoding UTF8) -join ', ')$tenue. Pulsa O para que las pregunte de nuevo" }
     $tecla = try {
         $fin = (Get-Date).AddSeconds(4)
         while (-not [Console]::KeyAvailable -and (Get-Date) -lt $fin) { Start-Sleep -Milliseconds 100 }
         if ([Console]::KeyAvailable) { [Console]::ReadKey($true).Key }
     } catch { $null }
+    if ($tecla -eq 'O') { Remove-Item -LiteralPath $opciones -ErrorAction SilentlyContinue }
     if ($tecla -eq 'C') {
         $nuevas = Select-Instalacion $rutas
         if ($nuevas) { $rutas = $nuevas } else { Write-Linea "  ${tenue}Se siguen usando las de antes." }
@@ -294,6 +306,26 @@ else {
 }
 $back = $rutas.back; $front = $rutas.front
 $automatica = [bool]$rutas.automatica # lo del proyecto se prepara sin preguntar
+
+# Las respuestas guardadas eran para las otras carpetas. Solo al elegirlas $rutas es una hashtable.
+if ($rutas -is [hashtable]) { Remove-Item -LiteralPath $opciones -ErrorAction SilentlyContinue }
+
+if (-not (Test-Guardada 'acceso directo')) {
+    Write-Linea
+    if (Read-Si '¿Creo un acceso directo en el escritorio?' $false) {
+        try {
+            $acceso = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'OMNIA.lnk'))
+            $acceso.TargetPath = if ($PSScriptRoot) { Join-Path $aqui 'arrancar.cmd' } else { $env:LANZADOR_EXE }
+            $acceso.WorkingDirectory = $aqui
+            $icono = Join-Path $aqui 'OMNIA.ico'
+            if (Test-Path -LiteralPath $icono) { $acceso.IconLocation = $icono }
+            $acceso.Save()
+            Save-Opcion 'acceso directo'
+            Write-Linea "  $verde● ${tenue}Acceso directo «OMNIA» creado en el escritorio"
+        }
+        catch { Write-Linea "  $rojo■ ${tinta}No se pudo crear el acceso directo: $($_.Exception.Message)" }
+    }
+}
 
 # --- Revisión del equipo ---
 # Una variable de Windows se impone al .env: la de otro proyecto (DB_DATABASE, APP_ENV…) apuntaría a su base.
@@ -459,7 +491,7 @@ if ($tareas) {
     Write-Linea "  ${negrita}Falta preparar el proyecto en este equipo$normal"
     foreach ($t in $tareas) { Write-Linea "    $tenue○ $tinta$($t.Nombre)" }
     Write-Linea
-    if (-not $automatica -and -not (Read-Si '¿Lo preparo ahora? Puede descargar paquetes de internet.' $true)) {
+    if (-not $automatica -and -not (Read-Opcion 'preparar el proyecto' '¿Lo preparo ahora? Puede descargar paquetes de internet.' $true)) {
         Write-Problema 'Sin preparar' 'OMNIA no puede arrancar sin eso. Vuelve a abrir OMNIA cuando quieras.'
         return
     }
@@ -530,13 +562,17 @@ function Test-BdPropia($revision) {
 }
 $bdPropia = Test-BdPropia $revision
 if (-not $bdPropia) { $notas += 'Sin cola ni tareas programadas: alguna base es de otro servidor o APP_ENV no es local' }
+elseif (Test-Guardada 'tareas programadas') {
+    $conTareas = $true
+    $notas += 'Tareas programadas en marcha por tu respuesta guardada. Para quitarlas, pulsa O al abrir'
+}
 else {
     # Aun con las bases aquí, un respaldo de producción lleva a las terminales y a los correos de verdad.
     Write-Linea
     Write-Linea "  ${negrita}Las tareas programadas pueden actuar fuera de este equipo$normal"
     Write-Linea "    ${tenue}Corrigen el reloj de las terminales de asistencia y envían correos, si la base y el .env son los reales."
     Write-Linea
-    $conTareas = Read-Si '¿Las arranco también?' $false
+    $conTareas = Read-Opcion 'tareas programadas' '¿Las arranco también?' $false
     if (-not $conTareas) { $notas += 'Sin tareas programadas' }
 }
 

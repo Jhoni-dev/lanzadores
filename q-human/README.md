@@ -12,6 +12,12 @@
 Necesitas acceso en GitHub a `Jhoni-dev/Q-Human` y `DopoDev/Q-human_back`, que son privados. No se actualiza
 solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 
+## Desinstalar
+
+Cierra Q-Human y abre `desinstalar.cmd`. Pide confirmación y borra el acceso directo, las rutas, las respuestas guardadas y los registros. Los respaldos
+los pregunta aparte. **No borra
+la base de datos ni los proyectos**, que pueden tener trabajo sin subir. Después borra tú la carpeta del lanzador.
+
 ## Cómo funciona
 
 - **Primera vez:** *Automática* descarga los dos repositorios y lo prepara todo; *Manual* usa las carpetas que ya tienes. Después se cambia con **C** al abrir.
@@ -21,6 +27,10 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
   bases de producción, de otro servidor ni con tablas de otro programa.
 - **Editor:** si Visual Studio Code está instalado, pregunta en cada arranque si lo abre (Intro es «No»). Abre la carpeta que
   reúne los dos proyectos o, si están en sitios distintos, los dos en una ventana.
+- **Acceso directo:** pregunta si lo crea en el escritorio. Si mueves la carpeta del lanzador, pulsa **O** y créalo de nuevo.
+- **Respuestas guardadas:** un «sí» a crear el acceso directo o preparar el proyecto se
+  guarda y no se vuelve a preguntar; un «no», sí. El editor y lo que puede perder datos se preguntan siempre. Para cambiarlas, pulsa **O** al abrir;
+  también se olvidan al elegir otras carpetas.
 - **Puertos:** 8000 y 5173; si están ocupados, avisa y usa los siguientes libres.
 - **Sus datos** (rutas, registros y respaldos) están en `%LOCALAPPDATA%\Q-Human`. Los respaldos contienen datos
   personales y no se borran solos.
@@ -30,8 +40,9 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 | Archivo | Para qué |
 | --- | --- |
 | `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
+| `desinstalar.cmd` | Borra lo que el lanzador guardó en el equipo. |
 | `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
-| `Q-Human.ico` | Icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. **No lo repartas sin firmar:** Defender retiró el de la 1.0.0 como `Trojan:Win32/Wacatac.B!ml`. |
+| `Q-Human.ico` | Icono del acceso directo, e icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. **No lo repartas sin firmar:** Defender retiró el de la 1.0.0 como `Trojan:Win32/Wacatac.B!ml`. |
 
 Si a alguien le sale una alerta de Defender, que **no pulse «Permitir»**: autoriza todo lo que reciba ese nombre, también
 virus reales. Que avise para revisarlo.
@@ -39,5 +50,5 @@ virus reales. Que avise para revisarlo.
 ## Publicar una versión
 
 1. Prueba el cambio con `arrancar.cmd` y haz commit y push.
-2. En la raíz del repositorio: `git archive -o Q-Human.zip HEAD q-human/arrancar.cmd q-human/arrancar.ps1`
+2. En la raíz del repositorio: `git archive -o Q-Human.zip HEAD q-human/arrancar.cmd q-human/arrancar.ps1 q-human/desinstalar.cmd q-human/Q-Human.ico`
 3. Crea una *Release* con la etiqueta `q-human-vX.Y.Z` y adjunta `Q-Human.zip`.
