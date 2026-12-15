@@ -1,4 +1,4 @@
-﻿# Arranca la API, la cola, las tareas programadas y el frontend en esta ventana. Ctrl+C o cerrarla los detiene.
+﻿# Arranca la API, la cola, el frontend y, si se piden, las tareas programadas en esta ventana. Ctrl+C o cerrarla los detiene.
 # Las direcciones quedan fijas arriba; el historial completo de mensajes, en esa carpeta, en registros.
 # Antes revisa el equipo: avisa de los programas que faltan y ofrece preparar lo del proyecto.
 # Si un puerto está ocupado, avisa y usa otro libre.
@@ -314,12 +314,19 @@ $leer = fn ($ruta) => is_file($ruta) ? json_decode(file_get_contents($ruta), tru
 $versiones = fn ($paquetes) => array_column($paquetes, 'version', 'name');
 $lock = $leer('composer.lock');
 $instalado = $leer('vendor/composer/installed.json');
+$composer = $leer('composer.json');
+$huella = array_intersect_key($composer, array_flip(['name', 'version', 'require', 'require-dev', 'conflict', 'replace', 'provide', 'minimum-stability', 'prefer-stable', 'repositories', 'extra']));
+if (isset($composer['config']['platform'])) {
+    $huella['config']['platform'] = $composer['config']['platform'];
+}
+ksort($huella);
 $pedidas = ['curl', 'dom', 'fileinfo', 'gd', 'iconv', 'mbstring', 'openssl', 'pdo_mysql', 'simplexml', 'tokenizer', 'xmlreader', 'xmlwriter', 'zip', 'zlib'];
 echo json_encode([
     'version' => PHP_VERSION,
     'sirve' => PHP_VERSION_ID >= 80200,
     'ini' => php_ini_loaded_file() ?: 'php.ini',
     'faltan' => implode(', ', array_filter($pedidas, fn ($e) => ! extension_loaded($e))),
+    'lockViejo' => $lock && ($lock['content-hash'] ?? '') !== md5(json_encode($huella)),
     'vendor' => is_file('vendor/autoload.php') && ! array_diff_assoc($versiones(array_merge($lock['packages'] ?? [], $lock['packages-dev'] ?? [])), $versiones($instalado['packages'] ?? [])),
 ]);
 '@ | php 2>$null | Select-Object -Last 1
@@ -330,10 +337,11 @@ echo json_encode([
     if (-not $php.sirve -and $php.version -match '^(8\.[2-9]|8\.\d\d|9)') { Add-Falta 'PHP no pudo revisar el proyecto' "Tienes PHP $($php.version). Ejecuta «php -v» en una terminal para ver el error." }
     elseif (-not $php.sirve) { Add-Falta 'PHP es demasiado antiguo' "Tienes PHP $($php.version) y hace falta 8.2 o superior. Actualiza XAMPP." }
     if ($php.faltan) { Add-Falta "Faltan extensiones de PHP: $($php.faltan)" "Quita el «;» de su línea «extension=…» en $($php.ini)" }
-    if (-not $php.vendor) {
-        # Sin scripts: royal_back no versiona composer.lock y sin él «install» lanza boost:update, que cambia archivos del
-        # repositorio o falla. Al borrar la lista de paquetes, Laravel la rehace.
-        if (Test-Programa composer) { Add-Tarea 'Instalar las dependencias de la API (composer install)' $back { & (Get-Programa composer) install --no-scripts; Remove-Item bootstrap\cache\packages.php, bootstrap\cache\services.php -ErrorAction SilentlyContinue } }
+    if (-not $php.vendor -or $php.lockViejo) {
+        # royal_back no versiona composer.lock: si composer.json cambió después (la huella es la de Composer), «install» falla.
+        $orden = if ($php.lockViejo) { 'update' } else { 'install' }
+        # Sin scripts: boost:update cambia archivos del repositorio o falla. Al borrar la lista de paquetes, Laravel la rehace.
+        if (Test-Programa composer) { Add-Tarea "Instalar las dependencias de la API (composer $orden)" $back { & (Get-Programa composer) $orden --no-scripts; Remove-Item bootstrap\cache\packages.php, bootstrap\cache\services.php -ErrorAction SilentlyContinue } }
         else { Add-Falta 'Falta Composer' 'Hace falta para instalar las dependencias de la API: getcomposer.org/download' }
     }
 }
@@ -516,9 +524,21 @@ foreach ($base in $revision.bases) {
     if ($base.error -or -not $base.omnia) { $notas += "Falta la base «$($base.nombre)» ($($base.conexion)): lo que depende de ella no funciona en este equipo" }
     elseif ($base.pendientes) { $notas += "«$($base.nombre)»: $($base.pendientes) sin aplicar. Revísalas con: php artisan migrate:status --database=$($base.conexion)" }
 }
-# En una base compartida, la cola y las tareas harían aquí el trabajo de producción (correos, cierres).
-$bdPropia = $revision.entorno -eq 'local' -and -not ($revision.bases | Where-Object { $_.servidor -notin '127.0.0.1', 'localhost', '::1' })
+# En una base compartida, la cola y las tareas harían aquí el trabajo de producción (correos, cierres). Lo comprueba probar.ps1.
+function Test-BdPropia($revision) {
+    $revision.entorno -eq 'local' -and -not ($revision.bases | Where-Object { $_.servidor -notin '127.0.0.1', 'localhost', '::1' })
+}
+$bdPropia = Test-BdPropia $revision
 if (-not $bdPropia) { $notas += 'Sin cola ni tareas programadas: alguna base es de otro servidor o APP_ENV no es local' }
+else {
+    # Aun con las bases aquí, un respaldo de producción lleva a las terminales y a los correos de verdad.
+    Write-Linea
+    Write-Linea "  ${negrita}Las tareas programadas pueden actuar fuera de este equipo$normal"
+    Write-Linea "    ${tenue}Corrigen el reloj de las terminales de asistencia y envían correos, si la base y el .env son los reales."
+    Write-Linea
+    $conTareas = Read-Si '¿Las arranco también?' $false
+    if (-not $conTareas) { $notas += 'Sin tareas programadas' }
+}
 
 # La salida de todos se lee aquí para ponerle la etiqueta de su servicio.
 $servicios = [ordered]@{}
@@ -589,7 +609,7 @@ try {
     Start-Servicio 'API' '7fb2f0' 'Server running' $back php "artisan serve --port=$puertoApi --ansi$sinRecarga" $entornoApi
     if ($bdPropia) {
         Start-Servicio 'cola' 'b3abf2' 'Processing jobs' $back php 'artisan queue:listen --tries=1 --queue=emails,default --ansi' $entornoApi
-        Start-Servicio 'tareas' 'f0a6ca' 'Running scheduled tasks' $back php 'artisan schedule:work --ansi' $entornoApi
+        if ($conTareas) { Start-Servicio 'tareas' 'f0a6ca' 'Running scheduled tasks' $back php 'artisan schedule:work --ansi' $entornoApi }
     }
     # Vite directo y no con pnpm: su .cmd pregunta si terminar el lote al pulsar Ctrl+C.
     Start-Servicio 'front' '5cc4a0' 'ready in' $front node "node_modules/vite/bin/vite.js --port $puertoFront --strictPort --clearScreen false" @{

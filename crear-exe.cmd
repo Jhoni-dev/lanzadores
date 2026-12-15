@@ -42,11 +42,9 @@ set "DATOS=%TEMP%\lanzador-%RANDOM%.cs"
 "%CSC%" /nologo /codepage:65001 /target:exe /optimize %ICONO% "/resource:%CARPETA%\arrancar.ps1,arrancar.ps1" "/out:%CARPETA%\%NOMBRE%.exe" "%~dp0Lanzador.cs" "%DATOS%"
 set "SALIDA=%ERRORLEVEL%"
 del "%DATOS%"
-if "%SALIDA%"=="0" (
-  echo Listo: %CARPETA%\%NOMBRE%.exe
-  echo Es para este equipo: no lo repartas sin firmar, Defender puede tomarlo por un virus.
-) else (
-  echo No se pudo generar. Si %NOMBRE%.exe esta abierto, cierralo y repite.
-)
+rem Sin bloques con parentesis: los de una ruta como "lanzadores (1)" los cerrarian.
+if not "%SALIDA%"=="0" echo No se pudo generar. Si %NOMBRE%.exe esta abierto, cierralo y repite.
+if "%SALIDA%"=="0" echo Listo: "%CARPETA%\%NOMBRE%.exe"
+if "%SALIDA%"=="0" echo Es para este equipo: no lo repartas sin firmar, Defender puede tomarlo por un virus.
 if "%~1"=="" pause
 exit /b %SALIDA%

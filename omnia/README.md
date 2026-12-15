@@ -1,6 +1,6 @@
 # Lanzador de OMNIA
 
-`arrancar.cmd` abre en una ventana la API, la cola, las tareas programadas y el frontend. Ctrl+C o cerrarla detiene todo.
+`arrancar.cmd` abre en una ventana la API, la cola, el frontend y, si las pides, las tareas programadas. Ctrl+C o cerrarla detiene todo.
 
 ## Descargar e instalar
 
@@ -23,7 +23,8 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 - **Bases de datos:** solo las lee. No las crea, porque OMNIA tiene tablas sin migración, ni aplica migraciones: avisa de
   cuántas faltan en la de cada colegio. Solo es imprescindible la principal (`DB_DATABASE`).
 - **Cola y tareas programadas:** solo arrancan con `APP_ENV=local` y todas las bases en este equipo; en una compartida harían
-  el trabajo de producción. Envían correos de verdad si `MAIL_MAILER` no es `log`.
+  el trabajo de producción. Las tareas, además, se preguntan cada vez (por defecto, no): con un respaldo de producción
+  corrigen el reloj de las terminales de asistencia reales y, si `MAIL_MAILER` no es `log`, envían correos de verdad.
 - **Puertos:** 8000 y 5173; si están ocupados, avisa y usa otros. El frontend solo puede usar 5174, 3000 o 4000, los que
   acepta la API (`config/cors.php`), y entrar con Google solo funciona con la API en el 8000.
 - **Sus datos** (rutas y registros) están en `%LOCALAPPDATA%\OMNIA`.
@@ -35,10 +36,11 @@ solo: para cambiar de versión, descarga la nueva y reemplaza la carpeta.
 | --- | --- |
 | `arrancar.cmd` | Lo que se abre. Busca PowerShell y ejecuta `arrancar.ps1`. |
 | `arrancar.ps1` | El lanzador. UTF-8 **con BOM**: PowerShell 5.1 lo necesita para las tildes. |
+| `probar.ps1` | Comprueba cuándo pueden arrancar la cola y las tareas. No va en el `.zip`. |
 | `OMNIA.ico` | Icono y nombre del `.exe` que genera el [`crear-exe.cmd`](../README.md#crear-un-exe) de la raíz. |
 
 ## Publicar una versión
 
-1. Prueba el cambio con `arrancar.cmd` y haz commit y push.
+1. Ejecuta `powershell -ExecutionPolicy Bypass -File omnia\probar.ps1`, prueba el cambio con `arrancar.cmd` y haz commit y push.
 2. En la raíz del repositorio: `git archive -o OMNIA.zip HEAD omnia/arrancar.cmd omnia/arrancar.ps1`
 3. Crea una *Release* con la etiqueta `omnia-vX.Y.Z` y adjunta `OMNIA.zip`.
